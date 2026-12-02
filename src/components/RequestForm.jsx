@@ -18,14 +18,30 @@ function RequestForm({ onSent }) {
       <h2 className="panel-title">Your pet</h2>
       <form className="request-form" onSubmit={handleSubmit(sendRequest)}>
         <div className="field">
-          <label className="field-label" htmlFor="petName">Pet's name</label>
-          <input id="petName" className="input" {...register("petName")} />
+          <label 
+          className={errors.petName ? "input input-error" : "input"}
+          htmlFor="petName">Pet's name</label>
+          <input id="petName" className="input" {...register("petName",
+            {
+              required: "enter a name for your pet",
+                validate: (value) =>{
+                  if(value.trim !== ""){
+                    return "Pet name cannot only be spaces"
+                  }
+              }
+            }
+          )} />
+          {errors.petName && (
+            <p className="field-error">{errors.petName.message}</p>
+          )}
         </div>
 
         <div className="field-row">
           <div className="field">
             <label className="field-label" htmlFor="species">Animal</label>
-            <select id="species" className="input" {...register("species")}>
+            <select id="species" className="input" {...register("species",{
+              required: "select a type of animal"
+            })}>
               <option value="">Choose one</option>
               {SPECIES.map((kind) => (
                 <option key={kind} value={kind}>
@@ -33,6 +49,9 @@ function RequestForm({ onSent }) {
                 </option>
               ))}
             </select>
+            {errors.species && (
+              <p className="field-error">{errors.species.message}</p>
+            )}
           </div>
 
           <div className="field">

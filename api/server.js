@@ -69,6 +69,11 @@ function problemWith(request) {
   return null;
 }
 
+//server check
+app.get("/api/health", (req,res)=>{
+  res.send("server is live!");
+})
+
 app.post("/api/appointments", (req, res) => {
   setTimeout(() => {
     const problem = problemWith(req.body ?? {});
