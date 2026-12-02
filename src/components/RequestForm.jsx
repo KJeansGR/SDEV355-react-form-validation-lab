@@ -3,11 +3,8 @@ import { useForm } from "react-hook-form";
 import { SPECIES, LABELS } from "../data/species.js";
 
 function RequestForm({ onSent }) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
+  const { register, handleSubmit, formState: { errors }, } = useForm({mode: "onTouched"});
+
 
   function sendRequest(data) {
     console.log(JSON.stringify(data, null, 2));
@@ -25,7 +22,7 @@ function RequestForm({ onSent }) {
             {
               required: "enter a name for your pet",
                 validate: (value) =>{
-                  if(value.trim !== ""){
+                  if(value.trim === ""){
                     return "Pet name cannot only be spaces"
                   }
               }
@@ -91,7 +88,13 @@ function RequestForm({ onSent }) {
               id="phone"
               className={errors.phone ? "input input-error" : "input"}
               type="tel"
-              {...register("phone", { required: "Enter a phone number" })}
+              {...register("phone", { 
+                required: "Enter a phone number",
+                pattern: {
+                  value: /^\d{3}-\d{3}-\d{4}$/,
+                  message: "Enter number in correct format with '-' separators ex: 000-000-0000"
+                }, 
+              })}
             />
             {errors.phone && (
               <p className="field-error">{errors.phone.message}</p>
