@@ -4,7 +4,7 @@ import { SPECIES, LABELS } from "../data/species.js";
 import { useState } from "react";
 
 function RequestForm({ onSent }) {
-  const { register, handleSubmit, formState: { errors, isSubmitting },watch } = useForm({mode: "onTouched", shouldUnregister: true});
+  const { register, handleSubmit,setError, formState: { errors, isSubmitting },watch } = useForm({mode: "onTouched", shouldUnregister: true});
 
   const watchSpecies = watch("species");
   
@@ -19,7 +19,9 @@ function RequestForm({ onSent }) {
       }) 
 
       if(!res.ok){
-        throw new Error(`HTTP error: ${res.status}`);
+        const body = await res.json();
+        setError(body.field, {message: body.error});
+        return;
       }
 
       const appointment = await res.json();
@@ -27,6 +29,9 @@ function RequestForm({ onSent }) {
       console.log(JSON.stringify(data, null, 2));
 
     } catch (error) {
+      setError("root", {
+        message:"Could not reacch clinic try again in a bit"
+      })
       console.error("Failed to submit appointment: ", error);
     }
 
@@ -36,6 +41,9 @@ function RequestForm({ onSent }) {
     <section className="panel">
       <h2 className="panel-title">Your pet</h2>
       <form className="request-form" onSubmit={handleSubmit(sendRequest)}>
+        {errors.root && (
+          <p className="form-error">{errors.root.message}</p>
+        )}
         <div className="field">
           <label 
           className={errors.petName ? "input input-error" : "input"}
