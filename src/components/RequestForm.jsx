@@ -1,11 +1,11 @@
-import { useForm } from "react-hook-form";
+import { useForm, Watch } from "react-hook-form";
 
 import { SPECIES, LABELS } from "../data/species.js";
 
 function RequestForm({ onSent }) {
-  const { register, handleSubmit, formState: { errors }, } = useForm({mode: "onTouched"});
+  const { register, handleSubmit, formState: { errors },watch } = useForm({mode: "onTouched", shouldUnregister: true});
 
-
+  const watchSpecies = watch("species");
   function sendRequest(data) {
     console.log(JSON.stringify(data, null, 2));
   }
@@ -22,7 +22,7 @@ function RequestForm({ onSent }) {
             {
               required: "enter a name for your pet",
                 validate: (value) =>{
-                  if(value.trim === ""){
+                  if(value.trim() === ""){
                     return "Pet name cannot only be spaces"
                   }
               }
@@ -58,15 +58,34 @@ function RequestForm({ onSent }) {
               className="input"
               type="number"
               step="0.1"
-              {...register("weightKg")}
+              {...register("weightKg",{
+                required: "Enter weight in KG's",
+                min:{value: 0.0, message:"enter weight between 0.0kg - 100kg"},
+                max:{value: 100, message:"enter weight between 0.0kg - 100kg"},
+                valueAsNumber: true
+              })}
             />
+            {errors.weightKg && (
+              <p className="field-error">{errors.weightKg .message}</p>
+            )}
           </div>
         </div>
-
-        <div className="field">
-          <label className="field-label" htmlFor="otherSpecies">Which animal?</label>
-          <input id="otherSpecies" className="input" {...register("otherSpecies")} />
-        </div>
+        {watchSpecies === "other" &&
+          <div className="field">
+            <label className="field-label" htmlFor="otherSpecies">Which animal?</label>
+            <input id="otherSpecies" className={errors.otherSpecies ? "input input-error": "input"} {...register("otherSpecies",{
+              required: "enter a other species",
+                validate: (value) =>{
+                  if(value.trim() == ""){
+                    return "value cannot only be spaces"
+                  }
+              }
+            })} />
+          {errors.otherSpecies && (
+            <p className="field-error">{errors.otherSpecies.message}</p>
+          )}
+          </div>
+        }
 
         <div className="field-row">
           <div className="field">
