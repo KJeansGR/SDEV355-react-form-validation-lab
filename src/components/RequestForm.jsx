@@ -1,13 +1,35 @@
-import { useForm, Watch } from "react-hook-form";
-
+import { useForm} from "react-hook-form";
+import {API} from "../api.js";
 import { SPECIES, LABELS } from "../data/species.js";
+import { useState } from "react";
 
 function RequestForm({ onSent }) {
-  const { register, handleSubmit, formState: { errors },watch } = useForm({mode: "onTouched", shouldUnregister: true});
+  const { register, handleSubmit, formState: { errors, isSubmitting },watch } = useForm({mode: "onTouched", shouldUnregister: true});
 
   const watchSpecies = watch("species");
-  function sendRequest(data) {
-    console.log(JSON.stringify(data, null, 2));
+  
+  async function sendRequest(data) {
+
+    try {
+
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      }) 
+
+      if(!res.ok){
+        throw new Error(`HTTP error: ${res.status}`);
+      }
+
+      const appointment = await res.json();
+      onSent(appointment);
+      console.log(JSON.stringify(data, null, 2));
+
+    } catch (error) {
+      console.error("Failed to submit appointment: ", error);
+    }
+
   }
 
   return (
@@ -136,7 +158,7 @@ function RequestForm({ onSent }) {
           )}
         </div>
 
-        <button className="send-button">Send request</button>
+        <button className="send-button" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Submit appointment"}</button>
       </form>
     </section>
   );
